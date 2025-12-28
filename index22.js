@@ -12,16 +12,17 @@ const app = express();
 const uri = "mongodb+srv://jeremy:BtsmCwF94oPaediq@cluster0.6zy2pjk.mongodb.net/";
 const client = new MongoClient(uri);
 
-let db;
-let usersCol;
-
 // Connexion à la base
 async function connecterMongo() {
     await client.connect();
     console.log("MongoDB connecté");
-    db = client.db("USER");
-    usersCol = db.collection("user");
+    
 }
+
+const db = client.db("USER");
+const usersCol = db.collection("user");
+
+
 connecterMongo();
 
 app.use(express.json());
@@ -89,6 +90,11 @@ app.post('/login', async (req, res) => {
     return res.status(200).json({ mail: user.mail });
 });
 
+// Fonction : génère un salt unique
+function genererSalt() {
+    return crypto.randomBytes(16).toString('hex');
+}
+
 // Début inscription : création du sel
 app.post('/register', async (req, res) => {
     const { mail } = req.body;
@@ -103,7 +109,7 @@ app.post('/register', async (req, res) => {
         return res.status(409).json({ error: "Utilisateur déjà existant" });
     }
 
-    const salt = crypto.randomBytes(16).toString('hex');
+    const salt = genererSalt();
 
     const newUser = {
         mail: mail,
